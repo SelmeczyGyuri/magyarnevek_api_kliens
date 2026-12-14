@@ -30,27 +30,77 @@ class NameController extends Controller
             ]);
         }
 
-        $json = $response->json();
-
         return view('names.index', [
-            'names' => $json['data'] ?? [],
-            'nextToken' => $this->extractToken($json['nextPageToken'] ?? null),
+            'names' => $this->getNames($response),
+            'nextToken' => $this->getNextToken($response),
             'filters' => $request->only(self::FILTERS),
         ]);
     }
 
-    private function extractToken(?string $url): ?string
+    public function show($name)
     {
+        $response = Http::api()->get('/names/' . rawurlencode($name), ['fields' => '*']);
+
+        if ($response->failed()) {
+            return redirect()
+                ->route('names.index')
+                ->with('error', 'A név nem található.');
+        }
+
+        $nameData = $this->getName($response);
+
+        // Kapcsolódó adatok (ha nincs adat, üresen hagyjuk)
+        $namedays = $this->getNamedays(Http::api()->get('/namedays/' . rawurlencode($name)));
+        $forms = $this->getForms(Http::api()->get('/name-forms/' . rawurlencode($name)));
+
+        return view('names.show', [
+            'entity' => $nameData,
+            'namedays' => $namedays,
+            'forms' => $forms,
+        ]);
+    }
+
+    private function getNames($response)
+    {
+        $body = json_decode($response->body(), false);
+        return $body->data ?? [];
+    }
+
+    private function getName($response)
+    {
+        return json_decode($response->body(), false);
+    }
+
+    private function getNamedays($response)
+    {
+        if ($response->failed()) {
+            return [];
+        }
+        $body = json_decode($response->body(), false);
+        return $body->dates ?? [];
+    }
+
+    private function getForms($response)
+    {
+        if ($response->failed()) {
+            return null;
+        }
+        $body = json_decode($response->body(), false);
+        return $body->forms ?? null;
+    }
+
+    private function getNextToken($response)
+    {
+        $body = json_decode($response->body(), false);
+        $url = $body->nextPageToken ?? null;
+
         if (!$url) {
             return null;
         }
+
+        // Csak a token kell, nem a teljes URL
         parse_str(parse_url($url, PHP_URL_QUERY) ?? '', $params);
 
-        return $params['pageToken'] ?? null;
-    }
-
-    public function show(Request $request)
-    {
-
+        return $params['pageToken'] ?? $url;
     }
 }

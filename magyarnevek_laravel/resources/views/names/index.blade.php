@@ -68,12 +68,12 @@
     <tbody>
         @forelse($names as $name)
             <tr>
-                <td><a href="{{ route('names.show', $name['name']) }}">{{ $name['name'] }}</a></td>
-                <td>{{ $sexLabels[$name['sex'] ?? 0] ?? '-' }}</td>
-                <td>{{ $name['phonetic'] ?? '-' }}</td>
-                <td>{{ !empty($name['certificate']) ? '✔' : '✘' }}</td>
-                <td>{{ $name['group'] ?? '-' }}</td>
-                <td>{{ \Illuminate\Support\Str::limit($name['description'] ?? '', 80) }}</td>
+                <td><a href="{{ route('names.show', $name->name) }}">{{ $name->name }}</a></td>
+                <td>{{ $sexLabels[$name->sex ?? 0] ?? '-' }}</td>
+                <td>{{ $name->phonetic ?? '-' }}</td>
+                <td>{{ !empty($name->certificate) ? '✔' : '✘' }}</td>
+                <td>{{ $name->group ?? '-' }}</td>
+                <td>{{ \Illuminate\Support\Str::limit($name->description ?? '', 80) }}</td>
             </tr>
         @empty
             <tr>

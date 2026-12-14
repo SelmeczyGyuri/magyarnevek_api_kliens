@@ -344,3 +344,39 @@ footer p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+.search-form fieldset {
+    flex: 1 1 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .6rem 1rem;
+    margin: 0;
+    padding: .8rem 1rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.search-form legend {
+    padding: 0 .5rem;
+    font-family: 'Poppins', sans-serif;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--forest);
+}
+
+.search-form label {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    cursor: pointer;
+}
+
+.search-form input[type="checkbox"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--leaf);
+}
+
+.search-form input[type="number"] { width: 9rem; }
